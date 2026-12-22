@@ -24,10 +24,14 @@ jobs:
       - name: Crawl competitor blogs & inject
         run: python fetch_and_inject.py
 
+      - name: Crawl competitor pages (non-blog)
+        continue-on-error: true
+        run: python pages_crawler.py
+
       - name: Commit updated data
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add index.html data/pages.json
           git diff --staged --quiet || git commit -m "data: daily refresh $(date -u +%Y-%m-%d)"
-          git push
+          git pull --rebase -q && git push

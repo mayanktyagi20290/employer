@@ -22,6 +22,9 @@
   .side h6{font-size:10.5px;letter-spacing:.08em;color:#667085;text-transform:uppercase;margin:20px 18px 8px}
   .nav a{display:flex;align-items:center;gap:11px;padding:9px 18px;color:var(--side-ink);font-size:13.5px;cursor:pointer}
   .nav a:hover{background:#16202e}
+  .mode a{display:flex;align-items:center;gap:11px;padding:9px 18px;color:var(--side-ink);font-size:13.5px;cursor:pointer}
+  .mode a:hover{background:#16202e}
+  .mode a.on{background:var(--side-active);color:#fff;border-left:3px solid var(--orange);padding-left:15px}
   .nav a.on{background:var(--side-active);color:#fff;border-left:3px solid var(--orange);padding-left:15px}
   .sitelist a{display:flex;align-items:center;gap:9px;padding:6px 18px;color:var(--side-ink);font-size:13px;cursor:pointer}
   .sitelist a:hover{color:#fff}.sitelist .dot{width:8px;height:8px;border-radius:50%}
@@ -111,6 +114,8 @@
   <!-- SIDEBAR -->
   <aside class="side">
     <div class="brand"><div class="logo">BI</div><b>B2B&nbsp;<span>BlogIntel</span></b></div>
+    <h6>Content Type</h6>
+    <div class="mode" id="modeBar"><a class="on" data-mode="blog">📝&nbsp; Blogs</a><a data-mode="pages">🌐&nbsp; Pages (non-blog)</a></div>
     <h6>Competitor Analysis</h6>
     <div class="nav">
       <a class="on" data-tab="overview">📊&nbsp; Blog Overview</a>
@@ -256,6 +261,8 @@ const SITES=[
   {k:'hackerrank',  name:'HackerRank',   cat:'Coding Assessment', color:'#00b14f', base:'https://www.hackerrank.com'},
   {k:'hackerearth', name:'HackerEarth',  cat:'Coding Assessment', color:'#2c3e50', base:'https://www.hackerearth.com'},
   {k:'imocha',      name:'iMocha',       cat:'Skills Assessment', color:'#f97316', base:'https://www.imocha.io'},
+  {k:'mettl',       name:'Mercer Mettl', cat:'Assessment / Proctoring', color:'#b91c1c', base:'https://mettl.com', pagesOnly:true},
+  {k:'hirepro',     name:'HirePro',      cat:'Campus Hiring / Assessment', color:'#0f766e', base:'https://www.hirepro.in', pagesOnly:true},
 ];
 
 // category → colour
@@ -264,12 +271,15 @@ const CATCOLORS={
   'AI in Hiring':'#2563eb','Interviewing':'#f59e0b','Employer Branding':'#db2777',
   'Hiring Strategy':'#0e1726','DEI & Compliance':'#9333ea','Onboarding & Retention':'#14b8a6',
   'Industry Reports':'#1d4ed8','Job Descriptions':'#a16207','Product Updates':'#06b6d4',
-  'Company News':'#64748b','HR Operations':'#e11d48'
+  'Company News':'#64748b','HR Operations':'#e11d48',
+  'Alternatives / Comparison':'#dc2626','Customers / Case Studies':'#0891b2','Pricing / Plans':'#ca8a04','Integrations':'#4f46e5',
+  'Test / Assessment Library':'#16a34a','Templates / Glossary':'#a16207','Resources / Guides / Reports':'#1d4ed8','Hackathons / Events':'#ea580c',
+  'Solutions / Use Cases':'#7c3aed','Product / Features':'#2563eb','Company / Press':'#64748b','Other Pages':'#94a3b8'
 };
 function catColor(c){return CATCOLORS[c]||'#94a3b8';}
 
 // ── Seed DB (real posts; GitHub Action refreshes daily) ────────
-const DB={
+const DB_BLOG={
 testgorilla:[
 {u:"https://www.testgorilla.com/blog/what-is-active-sourcing/",t:"What is active sourcing? A complete guide for 2026",d:"2026-03-20",c:"Talent Sourcing"},
 {u:"https://www.testgorilla.com/blog/new-report-active-talent-sourcing/",t:"Our latest report reveals a paradox at the heart of hiring",d:"2025-09-08",c:"Industry Reports"},
@@ -12497,18 +12507,20 @@ imocha:[
 ]
 };
 
+let DB=DB_BLOG, MODE='blog', DB_PAGES={};
 // ── State ─────────────────────────────────────────────────────
 let cur='testgorilla', days='30', customFrom=null, customTo=null, sortKey='d', sortDir=-1;
 
 // ── Build sidebar / cards ─────────────────────────────────────
 function siteCount(k){return (DB[k]||[]).length;}
+function visSites(){return SITES.filter(s=>MODE==='pages'?(DB_PAGES[s.k]||[]).length:!s.pagesOnly);}
 function buildSites(){
-  document.getElementById('sitelist').innerHTML=SITES.map(s=>
+  document.getElementById('sitelist').innerHTML=visSites().map(s=>
     `<a data-k="${s.k}"><span class="dot" style="background:${s.color}"></span>${s.name}</a>`).join('');
-  document.getElementById('siteCards').innerHTML=SITES.map(s=>
+  document.getElementById('siteCards').innerHTML=visSites().map(s=>
     `<div class="sc ${s.k===cur?'on':''}" data-k="${s.k}">
        <div class="nm"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${s.color}"></span>${s.name}</div>
-       <div class="ct"><span class="site-pill-url">${siteCount(s.k)}</span> posts in database · ${s.cat}</div>
+       <div class="ct"><span class="site-pill-url">${siteCount(s.k)}</span> ${MODE==='pages'?'pages':'posts'} in database · ${s.cat}</div>
      </div>`).join('');
   document.querySelectorAll('.sc,[data-k]').forEach(el=>{
     if(el.dataset.k) el.onclick=()=>{cur=el.dataset.k;buildSites();render();}
@@ -12630,7 +12642,7 @@ function renderTable(posts){
     const isNew=new Date(p.d)>=recent;
     return `<tr><td>${i+1}</td>
       <td><a href="${p.u}" target="_blank">${p.t}</a>${isNew?'<span class="badge">NEW</span>':''}<div class="slug">${slug}</div></td>
-      <td>${p.d}</td>
+      <td>${p.d==='2000-01-01'?'-':p.d}</td>
       <td><span class="catpill" style="background:${catColor(p.c)}1a;color:${catColor(p.c)}">${p.c}</span></td></tr>`;
   }).join('')||'<tr><td colspan="4" class="empty">No posts match</td></tr>';
   // cat filter options
@@ -12680,6 +12692,22 @@ document.getElementById('copyUrls').onclick=()=>{
   navigator.clipboard.writeText(curPosts().map(p=>p.u).join('\n'));
   document.getElementById('copyUrls').textContent='✓ Copied';
   setTimeout(()=>document.getElementById('copyUrls').textContent='⧉ Copy URLs',1500);};
+
+// ── Blogs / Pages mode ────────────────────────────────────────
+function setMode(m){
+  MODE=m; DB=(m==='pages')?DB_PAGES:DB_BLOG;
+  document.querySelectorAll('#modeBar a').forEach(a=>a.classList.toggle('on',a.dataset.mode===m));
+  const vs=visSites(); if(!vs.find(s=>s.k===cur)&&vs.length) cur=vs[0].k;
+  if(m==='pages'&&days!=='all'&&!Object.keys(DB_PAGES).length) setRange('all');
+  document.getElementById('postsCard').querySelector('h3').textContent=(m==='pages')?'All Pages':'All Posts';
+  buildSites();render();
+}
+document.querySelectorAll('#modeBar a').forEach(a=>a.onclick=()=>setMode(a.dataset.mode));
+fetch('data/pages.json').then(r=>r.json()).then(j=>{
+  Object.keys(j.sites||{}).forEach(k=>{DB_PAGES[k]=j.sites[k].map(p=>({u:p.u,t:p.t,d:p.d||'2000-01-01',c:p.c}));});
+  if(MODE==='pages'){DB=DB_PAGES;}
+  buildSites();render();
+}).catch(()=>{});
 
 buildSites();render();
 </script>
