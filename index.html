@@ -252,20 +252,20 @@ const TODAY='2026-12-22';
 
 // ── Site config ───────────────────────────────────────────────
 const SITES=[
-  {k:'testgorilla', name:'TestGorilla',  cat:'Skills Assessment', color:'#16a34a', base:'https://www.testgorilla.com'},
-  {k:'greenhouse',  name:'Greenhouse',   cat:'ATS / Hiring',      color:'#0ea5e9', base:'https://www.greenhouse.com'},
-  {k:'lever',       name:'Lever',        cat:'ATS / CRM',         color:'#7c3aed', base:'https://www.lever.co'},
-  {k:'workable',    name:'Workable',     cat:'ATS / Resources',   color:'#e11d48', base:'https://resources.workable.com'},
-  {k:'indeed',      name:'Indeed Hire',  cat:'Job Site / Sourcing',color:'#2557a7', base:'https://www.indeed.com'},
-  {k:'linkedin',    name:'LinkedIn Talent',cat:'Sourcing / Brand',color:'#0a66c2', base:'https://www.linkedin.com'},
-  {k:'hackerrank',  name:'HackerRank',   cat:'Coding Assessment', color:'#00b14f', base:'https://www.hackerrank.com'},
   {k:'hackerearth', name:'HackerEarth',  cat:'Coding Assessment', color:'#2c3e50', base:'https://www.hackerearth.com'},
-  {k:'imocha',      name:'iMocha',       cat:'Skills Assessment', color:'#f97316', base:'https://www.imocha.io'},
   {k:'mettl',       name:'Mercer Mettl', cat:'Assessment / Proctoring', color:'#b91c1c', base:'https://mettl.com', pagesOnly:true},
+  {k:'hackerrank',  name:'HackerRank',   cat:'Coding Assessment', color:'#00b14f', base:'https://www.hackerrank.com'},
   {k:'hirepro',     name:'HirePro',      cat:'Campus Hiring / Assessment', color:'#0f766e', base:'https://www.hirepro.in', pagesOnly:true},
+  {k:'linkedin',    name:'LinkedIn Talent',cat:'Sourcing / Brand',color:'#0a66c2', base:'https://www.linkedin.com'},
+  {k:'imocha',      name:'iMocha',       cat:'Skills Assessment', color:'#f97316', base:'https://www.imocha.io'},
   {k:'superset',    name:'Superset',     cat:'Campus Hiring',  color:'#6d28d9', base:'https://joinsuperset.com', pagesOnly:true},
+  {k:'testgorilla', name:'TestGorilla',  cat:'Skills Assessment', color:'#16a34a', base:'https://www.testgorilla.com'},
   {k:'talview',     name:'Talview',      cat:'Proctoring / AI Interview', color:'#0369a1', base:'https://www.talview.com', pagesOnly:true},
   {k:'zoho',        name:'Zoho Recruit', cat:'ATS',            color:'#dc2626', base:'https://www.zoho.com/recruit', pagesOnly:true},
+  {k:'indeed',      name:'Indeed Hire',  cat:'Job Site / Sourcing',color:'#2557a7', base:'https://www.indeed.com'},
+  {k:'greenhouse',  name:'Greenhouse',   cat:'ATS / Hiring',      color:'#0ea5e9', base:'https://www.greenhouse.com'},
+  {k:'workable',    name:'Workable',     cat:'ATS / Resources',   color:'#e11d48', base:'https://resources.workable.com'},
+  {k:'lever',       name:'Lever',        cat:'ATS / CRM',         color:'#7c3aed', base:'https://www.lever.co'},
 ];
 
 // category → colour
@@ -12512,7 +12512,7 @@ imocha:[
 
 let DB=DB_BLOG, MODE='blog', DB_PAGES={};
 // ── State ─────────────────────────────────────────────────────
-let cur='testgorilla', days='30', customFrom=null, customTo=null, sortKey='d', sortDir=-1;
+let cur='hackerearth', days='30', customFrom=null, customTo=null, sortKey='d', sortDir=-1;
 
 // ── Build sidebar / cards ─────────────────────────────────────
 function siteCount(k){return (DB[k]||[]).length;}
