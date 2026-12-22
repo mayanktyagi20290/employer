@@ -105,6 +105,13 @@
   .badge{background:#dcfce7;color:#15803d;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:6px}
   .catpill{padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
   .hide{display:none!important}
+  .tier{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:6px 0 -2px;padding-top:4px}
+  .tier:first-child{margin-top:0}
+  .tier-s{font-size:10px;letter-spacing:.08em;color:#667085;text-transform:uppercase;margin:12px 18px 4px;font-weight:700}
+  .sitelist a{position:relative}
+  .sitelist a.on{color:#fff;background:var(--side-active)}
+  .cn{margin-left:auto;font-style:normal;font-size:11px;color:#667085}
+  .sc .ct2{font-size:11px;color:var(--muted);margin-top:2px}
   .note{font-size:12px;color:var(--muted);margin-top:10px}
   .empty{padding:40px;text-align:center;color:var(--muted)}
 </style>
@@ -252,20 +259,22 @@ const TODAY='2026-12-22';
 
 // ── Site config ───────────────────────────────────────────────
 const SITES=[
-  {k:'hackerearth', name:'HackerEarth',  cat:'Coding Assessment', color:'#2c3e50', base:'https://www.hackerearth.com'},
-  {k:'mettl',       name:'Mercer Mettl', cat:'Assessment / Proctoring', color:'#b91c1c', base:'https://mettl.com', pagesOnly:true},
-  {k:'hackerrank',  name:'HackerRank',   cat:'Coding Assessment', color:'#00b14f', base:'https://www.hackerrank.com'},
-  {k:'hirepro',     name:'HirePro',      cat:'Campus Hiring / Assessment', color:'#0f766e', base:'https://www.hirepro.in', pagesOnly:true},
-  {k:'linkedin',    name:'LinkedIn Talent',cat:'Sourcing / Brand',color:'#0a66c2', base:'https://www.linkedin.com'},
-  {k:'imocha',      name:'iMocha',       cat:'Skills Assessment', color:'#f97316', base:'https://www.imocha.io'},
-  {k:'superset',    name:'Superset',     cat:'Campus Hiring',  color:'#6d28d9', base:'https://joinsuperset.com', pagesOnly:true},
-  {k:'testgorilla', name:'TestGorilla',  cat:'Skills Assessment', color:'#16a34a', base:'https://www.testgorilla.com'},
-  {k:'talview',     name:'Talview',      cat:'Proctoring / AI Interview', color:'#0369a1', base:'https://www.talview.com', pagesOnly:true},
-  {k:'zoho',        name:'Zoho Recruit', cat:'ATS',            color:'#dc2626', base:'https://www.zoho.com/recruit', pagesOnly:true},
-  {k:'indeed',      name:'Indeed Hire',  cat:'Job Site / Sourcing',color:'#2557a7', base:'https://www.indeed.com'},
-  {k:'greenhouse',  name:'Greenhouse',   cat:'ATS / Hiring',      color:'#0ea5e9', base:'https://www.greenhouse.com'},
-  {k:'workable',    name:'Workable',     cat:'ATS / Resources',   color:'#e11d48', base:'https://resources.workable.com'},
-  {k:'lever',       name:'Lever',        cat:'ATS / CRM',         color:'#7c3aed', base:'https://www.lever.co'},
+  {k:'hackerearth', tier:'big', name:'HackerEarth',  cat:'Coding Assessment', color:'#2c3e50', base:'https://www.hackerearth.com'},
+  {k:'mettl', tier:'big',       name:'Mercer Mettl', cat:'Assessment / Proctoring', color:'#b91c1c', base:'https://mettl.com'},
+  {k:'hackerrank', tier:'big',  name:'HackerRank',   cat:'Coding Assessment', color:'#00b14f', base:'https://www.hackerrank.com'},
+  {k:'hirepro', tier:'big',     name:'HirePro',      cat:'Campus Hiring / Assessment', color:'#0f766e', base:'https://www.hirepro.in'},
+  {k:'linkedin', tier:'big',    name:'LinkedIn Talent',cat:'Sourcing / Brand',color:'#0a66c2', base:'https://www.linkedin.com'},
+  {k:'imocha', tier:'big',      name:'iMocha',       cat:'Skills Assessment', color:'#f97316', base:'https://www.imocha.io'},
+  {k:'superset', tier:'big',    name:'Superset',     cat:'Campus Hiring',  color:'#6d28d9', base:'https://joinsuperset.com'},
+  {k:'naukri',      tier:'big',   name:'Naukri',       cat:'Job portal', color:'#2563eb', base:'https://www.naukri.com', link:'https://mayanktyagi20290.github.io/naukri-intel/'},
+  {k:'testgorilla', tier:'small', name:'TestGorilla',  cat:'Skills Assessment', color:'#16a34a', base:'https://www.testgorilla.com'},
+  {k:'talview', tier:'small',     name:'Talview',      cat:'Proctoring / AI Interview', color:'#0369a1', base:'https://www.talview.com'},
+  {k:'internshala', tier:'small', name:'Internshala',  cat:'Job portal', color:'#0ea5e9', base:'https://internshala.com', link:'https://mayanktyagi20290.github.io/internshala-intel/'},
+  {k:'zoho', tier:'small',        name:'Zoho Recruit', cat:'ATS',            color:'#dc2626', base:'https://www.zoho.com/recruit', pagesOnly:true},
+  {k:'indeed', tier:'small',      name:'Indeed Hire',  cat:'Job Site / Sourcing',color:'#2557a7', base:'https://www.indeed.com'},
+  {k:'greenhouse', tier:'small',  name:'Greenhouse',   cat:'ATS / Hiring',      color:'#0ea5e9', base:'https://www.greenhouse.com'},
+  {k:'workable', tier:'small',    name:'Workable',     cat:'ATS / Resources',   color:'#e11d48', base:'https://resources.workable.com'},
+  {k:'lever', tier:'small',       name:'Lever',        cat:'ATS / CRM',         color:'#7c3aed', base:'https://www.lever.co'},
 ];
 
 // category → colour
@@ -12507,7 +12516,11 @@ imocha:[
 {u:"https://blog.imocha.io/why-we-at-imocha-raised-a-seed-round-and-what-we-are-going-to-do-with-it",t:"Why We At Imocha Raised A Seed Round And What We Are Going To Do With It",d:"2021-01-19",c:"Hiring Strategy"},
 {u:"https://blog.imocha.io/7-key-trends-changing-the-hr-technology-today",t:"7 Key Trends Changing The Hr Technology Today",d:"2021-01-19",c:"Industry Reports"},
 {u:"https://blog.imocha.io/the-story-of-imochas-rebrand-and-why-we-needed-to-do-this",t:"The Story Of Imochas Rebrand And Why We Needed To Do This",d:"2021-01-19",c:"Hiring Strategy"}
-]
+],
+mettl:[],
+hirepro:[],
+superset:[],
+talview:[]
 };
 
 let DB=DB_BLOG, MODE='blog', DB_PAGES={};
@@ -12516,15 +12529,19 @@ let cur='hackerearth', days='30', customFrom=null, customTo=null, sortKey='d', s
 
 // ── Build sidebar / cards ─────────────────────────────────────
 function siteCount(k){return (DB[k]||[]).length;}
-function visSites(){return SITES.filter(s=>MODE==='pages'?(DB_PAGES[s.k]||[]).length:!s.pagesOnly);}
+function visSites(){return SITES.filter(s=>s.link||MODE==='pages'||!s.pagesOnly);}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+const TIERS=[['big','Big competitors'],['small','Smaller competitors']];
 function buildSites(){
-  document.getElementById('sitelist').innerHTML=visSites().map(s=>
-    `<a data-k="${s.k}"><span class="dot" style="background:${s.color}"></span>${s.name}</a>`).join('');
-  document.getElementById('siteCards').innerHTML=visSites().map(s=>
+  const vs=visSites(), noun=MODE==='pages'?'page':'post';
+  const grp=(fn,hcls)=>TIERS.map(([t,l])=>{const L=vs.filter(x=>x.tier===t);return L.length?`<div class="${hcls}">${l}</div>`+L.map(fn).join(''):'';}).join('');
+  document.getElementById('sitelist').innerHTML=grp(s=>s.link?`<a href="${s.link}" target="_blank" rel="noopener"><span class="dot" style="background:${s.color}"></span>${s.name}<em class="cn">↗</em></a>`:`<a data-k="${s.k}" class="${s.k===cur?'on':''}"><span class="dot" style="background:${s.color}"></span>${s.name}<em class="cn">${siteCount(s.k)}</em></a>`,'tier-s');
+  document.getElementById('siteCards').innerHTML=grp(s=>s.link?`<a class="sc" href="${s.link}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="nm"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${s.color}"></span>${s.name}</div><div class="ct">Open dashboard ↗</div><div class="ct2">${s.cat}</div></a>`:
     `<div class="sc ${s.k===cur?'on':''}" data-k="${s.k}">
        <div class="nm"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${s.color}"></span>${s.name}</div>
-       <div class="ct"><span class="site-pill-url">${siteCount(s.k)}</span> ${MODE==='pages'?'pages':'posts'} in database · ${s.cat}</div>
-     </div>`).join('');
+       <div class="ct"><span class="site-pill-url">${siteCount(s.k)}</span> ${noun}${siteCount(s.k)===1?'':'s'} in database</div>
+       <div class="ct2">${s.cat}</div>
+     </div>`,'tier');
   document.querySelectorAll('.sc,[data-k]').forEach(el=>{
     if(el.dataset.k) el.onclick=()=>{cur=el.dataset.k;buildSites();render();}
   });
@@ -12563,8 +12580,8 @@ function render(){
   const posts=curPosts(), site=SITES.find(s=>s.k===cur);
   document.getElementById('todayLabel').textContent=new Date(TODAY).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
   document.getElementById('masthead').textContent=
-    `Track competitor publishing · ${SITES.map(s=>s.name).join(' · ')} · Data as of ${new Date(TODAY).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
-  document.getElementById('foundPill').textContent=posts.length+' posts found';
+    `Tracking ${visSites().length} competitors · ${MODE==='pages'?'non-blog pages':'blog publishing'} · Data as of ${new Date(TODAY).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+  document.getElementById('foundPill').textContent=plural(posts.length,MODE==='pages'?'page':'post')+' found';
   document.getElementById('tlSite').textContent=site.name;
 
   // stats
@@ -12627,8 +12644,10 @@ function render(){
 
   renderTable(posts);
   // linkedin note
-  document.getElementById('linkedinNote').innerHTML = (cur==='linkedin'||cur==='hackerrank')
-    ? '⚠ This site is JS-rendered / bot-restricted. The daily crawler attempts it but may rely on the seeded set — add posts manually if auto-fetch returns few.' : '';
+  const pend=!(DB[cur]||[]).length?'⏳ No data for this site yet. It appears after the next "Update B2B Blog Data" run in GitHub Actions.<br>':'';
+  const und=(DB[cur]||[]).filter(p=>p.d==='2000-01-01').length;
+  document.getElementById('linkedinNote').innerHTML = pend + (und?'ℹ '+plural(und,'item')+' for this site have no publish date in their sitemap, so they only show under <b>All time</b>. New ones will be dated the day they first appear.<br>':'') + ((cur==='linkedin'||cur==='hackerrank')
+    ? '⚠ This site is JS-rendered / bot-restricted. The daily crawler attempts it but may rely on the seeded set — add posts manually if auto-fetch returns few.' : '');
 }
 
 function renderTable(posts){
@@ -12700,7 +12719,7 @@ document.getElementById('copyUrls').onclick=()=>{
 function setMode(m){
   MODE=m; DB=(m==='pages')?DB_PAGES:DB_BLOG;
   document.querySelectorAll('#modeBar a').forEach(a=>a.classList.toggle('on',a.dataset.mode===m));
-  const vs=visSites(); if(!vs.find(s=>s.k===cur)&&vs.length) cur=vs[0].k;
+  const vs=visSites(); if(!vs.find(s=>s.k===cur&&!s.link)&&vs.length) pickDefault();
   if(m==='pages'&&days!=='all'&&!Object.keys(DB_PAGES).length) setRange('all');
   document.getElementById('postsCard').querySelector('h3').textContent=(m==='pages')?'All Pages':'All Posts';
   buildSites();render();
@@ -12712,7 +12731,8 @@ fetch('data/pages.json').then(r=>r.json()).then(j=>{
   buildSites();render();
 }).catch(()=>{});
 
-buildSites();render();
+function pickDefault(){const vs=visSites();const f=vs.find(s=>!s.link&&(DB[s.k]||[]).some(inRange));cur=(f||vs[0]||{k:cur}).k;}
+pickDefault();buildSites();render();
 </script>
 </body>
 </html>

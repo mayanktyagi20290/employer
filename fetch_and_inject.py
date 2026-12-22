@@ -196,13 +196,31 @@ def f_imocha(): return collect('iMocha',
     ['https://www.imocha.io/sitemap.xml','https://blog.imocha.io/sitemap.xml'],
     r'/blog')
 
+def f_mettl(): return collect('Mercer Mettl',
+    ['https://mettl.com/blog/feed/','https://mettl.com/feed/'],
+    ['https://mettl.com/sitemap.xml','https://mettl.com/wp-sitemap.xml'],
+    r'/blog/')
+def f_hirepro(): return collect('HirePro',
+    ['https://www.hirepro.in/feed/','https://www.hirepro.in/blog/feed/'],
+    ['https://www.hirepro.in/sitemap.xml'],
+    r'/blog')
+def f_superset(): return collect('Superset',
+    ['https://joinsuperset.com/blogs/feed/'],
+    ['https://joinsuperset.com/sitemap_index.xml','https://joinsuperset.com/blogs/sitemap.xml'],
+    r'/blogs?/')
+def f_talview(): return collect('Talview',
+    ['https://www.talview.com/en/blog/rss.xml','https://www.talview.com/blog/rss.xml'],
+    ['https://www.talview.com/sitemap.xml'],
+    r'/blog/')
+
 FETCHERS = {
     'testgorilla':f_testgorilla,'greenhouse':f_greenhouse,'lever':f_lever,
     'workable':f_workable,'indeed':f_indeed,'linkedin':f_linkedin,
     'hackerrank':f_hackerrank,'hackerearth':f_hackerearth,'imocha':f_imocha,
+    'mettl':f_mettl,'hirepro':f_hirepro,'superset':f_superset,'talview':f_talview,
 }
 SITE_ORDER = ['testgorilla','greenhouse','lever','workable','indeed',
-              'linkedin','hackerrank','hackerearth','imocha']
+              'linkedin','hackerrank','hackerearth','imocha','mettl','hirepro','superset','talview']
 
 # Static fallback = the seed posts already in index.html (extracted at runtime),
 # so a thin live fetch never wipes good data. Populated from current HTML below.
