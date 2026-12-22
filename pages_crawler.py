@@ -20,6 +20,9 @@ SITES = {  # key: (base, allowed hosts)
     'imocha':      ('https://www.imocha.io',       ('www.imocha.io', 'imocha.io')),
     'mettl':       ('https://mettl.com',           ('mettl.com', 'www.mettl.com')),
     'hirepro':     ('https://www.hirepro.in',      ('www.hirepro.in', 'hirepro.in')),
+    'superset':    ('https://joinsuperset.com',    ('joinsuperset.com', 'www.joinsuperset.com')),
+    'talview':     ('https://www.talview.com',     ('www.talview.com', 'talview.com')),
+    'zoho':        ('https://www.zoho.com',        ('www.zoho.com',), '/recruit'),  # Zoho Recruit only
 }
 BLOG = re.compile(r'/(blog|blogs|tag|category|author|feed|wp-content|wp-json|page/\d+)(/|$)|/blog$', re.I)
 JUNK = re.compile(r'/(practice|challenges?|problems?|profile|users?|u|contests?|interview-preparation-kit|domains|submissions|leaderboard|forum|discuss)(/|$)', re.I)
@@ -75,10 +78,11 @@ def parse_sitemap(xml):
         (kids if tag == 'sitemap' else urls).append((loc, lm) if tag != 'sitemap' else loc)
     return kids, urls
 
-def keep(loc, hosts):
+def keep(loc, hosts, prefix=''):
     u = urlparse(loc)
     if u.netloc.lower() not in hosts: return None
     p = u.path or '/'
+    if prefix and not p.startswith(prefix): return None
     if p == '/' or p.lower().endswith(('.xml', '.xml.gz', '.pdf', '.jpg', '.png')): return None
     if BLOG.search(p) or JUNK.search(p) or LOCALE.match(p) or u.query: return None
     return p
@@ -91,10 +95,11 @@ def date_of(lm):
     m = re.match(r'(\d{4}-\d{2}-\d{2})', lm or '')
     return m.group(1) if m else ''
 
-def crawl(key, base, hosts, prev_urls, first_run, cap=15000, max_files=80):
+def crawl(key, base, hosts, prev_urls, first_run, prefix='', cap=15000, max_files=80):
     print('>> %s' % key)
     robots = fetch(base + '/robots.txt')
     queue = [l.split(':', 1)[1].strip() for l in robots.splitlines() if l.lower().startswith('sitemap:')] or [base + '/sitemap.xml']
+    if prefix: queue.sort(key=lambda u: prefix.strip('/') not in u.lower())
     seen, pages, files = set(), {}, 0
     while queue and files < max_files and len(pages) < cap:
         sm = queue.pop(0)
@@ -102,8 +107,9 @@ def crawl(key, base, hosts, prev_urls, first_run, cap=15000, max_files=80):
         seen.add(sm); files += 1
         kids, urls = parse_sitemap(fetch(sm))
         queue += [k for k in kids if k not in seen]
+        if prefix: queue.sort(key=lambda u: prefix.strip('/') not in u.lower())
         for loc, lm in urls:
-            p = keep(loc, hosts)
+            p = keep(loc, hosts, prefix)
             if p is None: continue
             u = loc.rstrip('/')
             if u in pages: continue
@@ -119,10 +125,11 @@ def main():
         try: prev = json.load(open(OUT, encoding='utf-8')).get('sites', {})
         except Exception: prev = {}
     out = {}
-    for k, (base, hosts) in SITES.items():
+    for k, cfg in SITES.items():
+        base, hosts = cfg[0], cfg[1]; prefix = cfg[2] if len(cfg) > 2 else ''
         old = prev.get(k, [])
         pu = {p['u']: p['d'] for p in old}
-        res = crawl(k, base, hosts, pu, first_run=not old)
+        res = crawl(k, base, hosts, pu, first_run=not old, prefix=prefix)
         out[k] = res if res else old  # never wipe good data on a failed fetch
     os.makedirs('data', exist_ok=True)
     json.dump({'generated': datetime.now(timezone.utc).isoformat(), 'sites': out}, open(OUT, 'w', encoding='utf-8'), separators=(',', ':'))

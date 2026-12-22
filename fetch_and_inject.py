@@ -137,10 +137,22 @@ def crawl_sitemap(sm_url, url_filter=None, max_children=40):
         return out
     return _sm_urls(txt, url_filter)
 
+def robots_sitemaps(urls, known):
+    """Extra sitemap URLs listed in each site's robots.txt (same host only)."""
+    from urllib.parse import urlparse
+    out, seen = [], set(known)
+    for host in sorted({urlparse(u).netloc for u in urls if u}):
+        for line in fetch_url('https://%s/robots.txt' % host).splitlines():
+            if line.lower().startswith('sitemap:'):
+                sm = line.split(':', 1)[1].strip()
+                if urlparse(sm).netloc == host and sm not in seen: seen.add(sm); out.append(sm)
+    return out
+
 def collect(name, feeds, sitemaps, url_filter):
     print(f'📥 {name}...')
     posts=[]
     for f in feeds: posts += parse_rss(fetch_url(f))
+    for sm in robots_sitemaps(feeds + sitemaps, sitemaps): sitemaps = sitemaps + [sm]
     for sm in sitemaps: posts += crawl_sitemap(sm, url_filter=url_filter)
     res = dedupe(posts)
     print(f'  ✓ {len(res)} posts')
@@ -221,6 +233,9 @@ def inject(all_data):
             continue
         if not posts:
             print(f'  ⚠ {key}: 0 posts — keeping existing'); continue
+        old_d = dict(re.findall(r'\{u:"([^"]+)",t:"(?:[^"\\]|\\.)*",d:"(\d{4}-\d{2}-\d{2})"', html))
+        for q in posts:
+            if not q['d']: q['d'] = old_d.get(q['u'].rstrip('/')) or old_d.get(q['u']) or TODAY  # keep first-seen date for undated URLs
         arr = js_array(posts)
         if i + 1 < len(SITE_ORDER):
             nxt = SITE_ORDER[i+1]
