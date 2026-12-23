@@ -11,6 +11,8 @@ import urllib.request, urllib.error, gzip, re, os
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from collections import Counter
+from post_dates import settle, BULK
 
 TODAY     = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 HTML_FILE = 'index.html'
@@ -62,15 +64,25 @@ def fetch_url(url, timeout=25):
         print(f'    ⚠ {type(e).__name__} — {url}'); return ''
 
 def dedupe(posts):
+    """One record per URL, keeping the RSS publish date and the sitemap lastmod apart."""
     best = {}
     for p in posts:
         u = p['u'].rstrip('/')
-        p['u'] = u
-        # a real publish date from RSS beats a sitemap lastmod, which only means "last edited"
-        rank = lambda x: (bool(x['d']), bool(x.get('pub')), x['d'] or '')
-        if u not in best or rank(p) > rank(best[u]):
-            best[u] = p
-    return sorted(best.values(), key=lambda x: x['d'] or '0000', reverse=True)
+        b = best.setdefault(u, {'u':u,'t':p['t'],'c':p['c'],'pub':None,'lm':None,'rss':False})
+        if p.get('rss'):
+            if not b['rss']: b.update(t=p['t'], c=p['c'], rss=True)   # RSS has the real title
+            b['pub'] = b['pub'] or p['d']
+        elif p['d'] and p['d'] > (b['lm'] or ''):
+            b['lm'] = p['d']
+    return drop_sections(list(best.values()))
+
+def drop_sections(posts):
+    """Remove listing pages such as /blog or /inside-hr: URLs that have other posts under them."""
+    kids = Counter()
+    for p in posts:
+        parts = p['u'].split('/')
+        for i in range(3, len(parts)): kids['/'.join(parts[:i])] += 1
+    return [p for p in posts if p['rss'] or kids[p['u']] < 2]
 
 # ── Parsers ───────────────────────────────────────────────────────
 def parse_rss(xml_text):
@@ -90,10 +102,10 @@ def parse_rss(xml_text):
             if not link:
                 el = item.find(f'{{{NS}}}link')
                 link = (el.get('href','') if el is not None else '').strip()
-            pub = gt('pubDate') or gt('published', NS) or gt('updated', NS)
+            pub = gt('pubDate') or gt('published', NS)
             if link and title:
                 posts.append({'u':link.strip(),'t':title.strip(),
-                              'd':parse_date(pub),'pub':True,'c':guess_cat(title,link)})
+                              'd':parse_date(pub),'rss':True,'c':guess_cat(title,link)})
     except Exception as e:
         print(f'    ⚠ RSS parse: {e}')
     return posts
@@ -229,9 +241,15 @@ SITE_ORDER = ['testgorilla','greenhouse','lever','workable','indeed',
 # ── Inject ────────────────────────────────────────────────────────
 def js_array(posts):
     def esc(s): return (s or '').replace('\\','\\\\').replace('"','\\"')
-    items = ',\n'.join('{u:"%s",t:"%s",d:"%s",c:"%s"}' %
-                       (esc(p['u']), esc(p['t']), p['d'] or TODAY, esc(p['c'])) for p in posts)
+    def extra(p): return (',e:1' if p.get('e') else '') + (',p:"%s"' % p['p'] if p.get('p') else '')
+    items = ',\n'.join('{u:"%s",t:"%s",d:"%s",c:"%s"%s}' %
+                       (esc(p['u']), esc(p['t']), p['d'], esc(p['c']), extra(p)) for p in posts)
     return '[\n' + items + '\n]'
+
+def existing_dates(html):
+    """URL -> {d, e, p} for every post already in the page."""
+    rx = r'\{u:"([^"]+)",t:"(?:[^"\\]|\\.)*",d:"(\d{4}-\d{2}-\d{2})",c:"[^"]*"(,e:1)?(?:,p:"([\d-]+)")?\}'
+    return {u.rstrip('/'): {'d': d, 'e': 1 if e else 0, 'p': p} for u, d, e, p in re.findall(rx, html)}
 
 def existing_count(html, key):
     # match the same boundaries inject() uses: "...],\nnextkey" or "...]\n};"
@@ -252,9 +270,12 @@ def inject(all_data):
             continue
         if not posts:
             print(f'  ⚠ {key}: 0 posts — keeping existing'); continue
-        old_d = dict(re.findall(r'\{u:"([^"]+)",t:"(?:[^"\\]|\\.)*",d:"(\d{4}-\d{2}-\d{2})"', html))
+        old = existing_dates(html)
+        unseen = sum(1 for q in posts if q['u'] not in old and not q['pub'])
+        known_site = ex > 0 and unseen <= BULK
         for q in posts:
-            if not q['d']: q['d'] = old_d.get(q['u'].rstrip('/')) or old_d.get(q['u']) or TODAY  # keep first-seen date for undated URLs
+            q.update(settle(old.get(q['u']), q['pub'], q['lm'], known_site, TODAY))
+        posts.sort(key=lambda q: q['d'], reverse=True)
         arr = js_array(posts)
         if i + 1 < len(SITE_ORDER):
             nxt = SITE_ORDER[i+1]

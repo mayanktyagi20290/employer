@@ -5,6 +5,7 @@ import urllib.request, urllib.error, gzip, re, os, json, time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from urllib.parse import urlparse
+from post_dates import settle, BULK, UNDATED
 
 TODAY = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 OUT = 'data/pages.json'
@@ -95,7 +96,7 @@ def date_of(lm):
     m = re.match(r'(\d{4}-\d{2}-\d{2})', lm or '')
     return m.group(1) if m else ''
 
-def crawl(key, base, hosts, prev_urls, first_run, prefix='', cap=15000, max_files=80):
+def crawl(key, base, hosts, prev, first_run, prefix='', cap=15000, max_files=80):
     print('>> %s' % key)
     robots = fetch(base + '/robots.txt')
     queue = [l.split(':', 1)[1].strip() for l in robots.splitlines() if l.lower().startswith('sitemap:')] or [base + '/sitemap.xml']
@@ -113,9 +114,11 @@ def crawl(key, base, hosts, prev_urls, first_run, prefix='', cap=15000, max_file
             if p is None: continue
             u = loc.rstrip('/')
             if u in pages: continue
-            d = date_of(lm) or prev_urls.get(u) or ('' if first_run else TODAY)
-            pages[u] = {'u': u, 't': title_of(p), 'd': d, 'c': classify(p)}
+            pages[u] = {'u': u, 't': title_of(p), 'd': date_of(lm), 'c': classify(p)}
         time.sleep(1)
+    seen_before = not first_run and sum(1 for u in pages if u not in prev) <= BULK
+    for u, p in pages.items():
+        p.update(settle(prev.get(u), None, p['d'], seen_before, TODAY))
     print('   %d pages from %d sitemap files' % (len(pages), files))
     return sorted(pages.values(), key=lambda x: x['d'] or '0000', reverse=True)
 
@@ -128,7 +131,7 @@ def main():
     for k, cfg in SITES.items():
         base, hosts = cfg[0], cfg[1]; prefix = cfg[2] if len(cfg) > 2 else ''
         old = prev.get(k, [])
-        pu = {p['u']: p['d'] for p in old}
+        pu = {p['u']: p for p in old}
         res = crawl(k, base, hosts, pu, first_run=not old, prefix=prefix)
         out[k] = res if res else old  # never wipe good data on a failed fetch
     os.makedirs('data', exist_ok=True)
