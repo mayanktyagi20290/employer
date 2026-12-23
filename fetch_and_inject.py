@@ -10,6 +10,7 @@ Sites: TestGorilla, Greenhouse, Lever, Workable, Indeed Hire, LinkedIn Talent,
 import urllib.request, urllib.error, gzip, re, os
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 
 TODAY     = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 HTML_FILE = 'index.html'
@@ -41,12 +42,10 @@ def guess_cat(title, url=''):
 def parse_date(s):
     if not s: return None
     s = s.strip()
-    for fmt in ('%a, %d %b %Y %H:%M:%S %z','%a, %d %b %Y %H:%M:%S GMT',
-                '%Y-%m-%dT%H:%M:%S%z','%Y-%m-%dT%H:%M:%SZ','%Y-%m-%d'):
-        try: return datetime.strptime(s[:25], fmt).strftime('%Y-%m-%d')
-        except: pass
-    m = re.search(r'(\d{4}-\d{2}-\d{2})', s)
-    return m.group(1) if m else None
+    m = re.match(r'\d{4}-\d{2}-\d{2}', s)                 # sitemap / Atom: 2026-12-21T15:16:03+00:00
+    if m: return m.group(0)
+    try: return parsedate_to_datetime(s).strftime('%Y-%m-%d')  # RSS: Mon, 21 Dec 2026 15:16:03 +0000
+    except (TypeError, ValueError): return None
 
 def fetch_url(url, timeout=25):
     req = urllib.request.Request(url, headers=HEADERS)
@@ -67,7 +66,9 @@ def dedupe(posts):
     for p in posts:
         u = p['u'].rstrip('/')
         p['u'] = u
-        if u not in best or (p['d'] and (not best[u]['d'] or p['d'] > best[u]['d'])):
+        # a real publish date from RSS beats a sitemap lastmod, which only means "last edited"
+        rank = lambda x: (bool(x['d']), bool(x.get('pub')), x['d'] or '')
+        if u not in best or rank(p) > rank(best[u]):
             best[u] = p
     return sorted(best.values(), key=lambda x: x['d'] or '0000', reverse=True)
 
@@ -92,7 +93,7 @@ def parse_rss(xml_text):
             pub = gt('pubDate') or gt('published', NS) or gt('updated', NS)
             if link and title:
                 posts.append({'u':link.strip(),'t':title.strip(),
-                              'd':parse_date(pub) or TODAY,'c':guess_cat(title,link)})
+                              'd':parse_date(pub),'pub':True,'c':guess_cat(title,link)})
     except Exception as e:
         print(f'    ⚠ RSS parse: {e}')
     return posts
